@@ -42,6 +42,31 @@ jupyter lab
 
 Or use the API directly in Python
 ```python
+from rat_brain_atlas_api import get_implant_coords
+
+# Example: AP = -3.6 mm, ML = 2.5 mm, DV = 2.8 mm, angle = 30 degrees and plot 200 micron span (top to bottom)
+get_implant_coords(
+    AP=-3.6,
+    ML=2.5,
+    DV=2.8,
+    angle=30,
+    span=750,      # microns
+    skull_t=500,   # microns
+    vert_span=200  # microns (optional top span)
+)
+```
+Paste the output into https://labs.gaidi.ca/rat-brain-atlas/?view=multi to view electrode locations.
+
+## Deprecated Usage
+API no longer exists and you cannot pull images from the website. Use code above.  
+
+Launch Jupyter and run the notebook
+```
+jupyter lab
+```
+
+Or use the API directly in Python
+```python
 from rat_brain_atlas_api import plot_implant_coords
 
 # Example: AP = -3.6 mm, ML = 2.5 mm, DV = 2.8 mm, angle = 30 degrees and plot 200 micron span (top to bottom)
