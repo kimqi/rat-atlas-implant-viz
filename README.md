@@ -34,7 +34,7 @@ pip install -r requirements.txt
 
 ---
 
-## Usage
+## Deprecated Usage
 Launch Jupyter and run the notebook
 ```
 jupyter lab
