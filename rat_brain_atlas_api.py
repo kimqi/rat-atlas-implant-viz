@@ -315,3 +315,72 @@ def plot_implant_coords(
 
     plt.tight_layout()
     return s_comb_bot, s_comb_top
+
+def get_implant_coords(
+    AP: float,
+    ML: float,
+    DV: float,
+    angle: float,
+    *,
+    span: float = 750.0,       # microns
+    skull_t: float = 500.0,    # microns
+    vert_span: float = float("nan"),  # microns
+    plot_radius: int = 5       # pixels for drawn circle
+):
+    """
+    Python port of plot_implant_coords. Returns (s_comb_bot, s_comb_top).
+    Fetch coords for three electrode targets (left/center/right), given base AP/ML/DV, implant angle, and geometric spans.
+    Then output these coordinates to screen to visualize by pasting into https://labs.gaidi.ca/rat-brain-atlas/?view=multi.
+
+    usage:
+    >>> get_implant_coords(AP=-3.3, ML=2.6, DV=-2.9, angle=40)
+
+    OUTPUT:
+    Bottom electrode coordinates here
+    ML=2.31, AP=-3.06, DV=-2.20
+    ML=2.60, AP=-3.30, DV=-2.20
+    ML=2.89, AP=-3.54, DV=-2.20
+
+    Units:
+      - AP/ML/DV: mm
+      - span, skull_t, vert_span: microns
+    """
+    # Convert microns to mm
+    span_mm = span / 1000.0
+    skull_mm = skull_t / 1000.0
+    vert_mm = (vert_span / 1000.0) if not math.isnan(vert_span) else float("nan")
+    #angle = -float(angle)  # flip rotation sense: +θ now behaves like previous -θ
+
+    # Bottom (tip) coordinates in mm (center and r/l offsets with angle)
+    center_bot = np.array([AP, ML, DV + skull_mm])
+    left_bot   = np.array([AP - _sind(-angle) * span_mm / 2.0,
+                           ML - _cosd(-angle) * span_mm / 2.0,
+                           DV + skull_mm])
+    right_bot  = np.array([AP + _sind(-angle) * span_mm / 2.0,
+                           ML + _cosd(-angle) * span_mm / 2.0,
+                           DV + skull_mm])
+
+    #Function to aggregate into text string for pasting into website
+    def coords_to_string(left, center, right):
+        coords_list = []
+        for coords in [left, center, right]:
+            coords_list.append(f"ML={coords[1]:0.2f}, AP={coords[0]:0.2f}, DV={coords[2]:0.2f}\n")
+
+        return "".join(coords_list)
+
+    # Print out bottom electrode locations
+    print('Bottom electrode coordinates here')
+    print(coords_to_string(left_bot, center_bot, right_bot))
+
+    # Optional top coordinates if vert_span is provided
+    if not math.isnan(vert_span):
+        center_top = center_bot - np.array([0.0, 0.0, vert_mm])
+        left_top   = left_bot   - np.array([0.0, 0.0, vert_mm])
+        right_top  = right_bot  - np.array([0.0, 0.0, vert_mm])
+
+        print('Bottom electrode coordinates here')
+        print(coords_to_string(left_top, center_top, right_top))
+
+if __name__ == "__main__":
+    get_implant_coords(AP=-3.3, ML=2.6, DV=-2.9, angle=40)
+    pass
